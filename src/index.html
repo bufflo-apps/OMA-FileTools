@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="caramel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMA-FileTools</title>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">OMA-FileTools <span class="ver">v4 · 0.4.0</span></div>
+  <nav id="mainTabs">
+    <button data-tab="compare" class="tab active">비교 <small>OMA-Compare</small></button>
+    <button data-tab="dupe" class="tab">중복 <small>OMA-Dupe</small></button>
+    <button data-tab="renamer" class="tab">이름변경 <small>OMA-Renamer</small></button>
+    <button data-tab="history" class="tab">작업 이력</button>
+    <button data-tab="settings" class="tab">설정</button>
+  </nav>
+  <label class="themePick">테마
+    <select id="themeSel">
+      <option value="caramel">카페 카라멜</option>
+      <option value="dark-green">다크그린</option>
+      <option value="navy">네이비</option>
+      <option value="dark-gray">다크그레이</option>
+      <option value="light-gray">밝은 회색</option>
+      <option value="slate">슬레이트</option>
+      <option value="black">블랙</option>
+      <option value="lavender">라벤더</option>
+      <option value="clean-white">클린 화이트</option>
+      <option value="beige-pink">베이지 핑크</option>
+    </select>
+  </label>
+</header>
+
+<!-- ================= 비교 ================= -->
+<section id="pane-compare" class="pane active">
+  <div class="subtabs">
+    <button data-sub="cmp-folder" class="subtab active">폴더 비교</button>
+    <button data-sub="cmp-text" class="subtab">텍스트·바이너리·이미지·압축 비교</button>
+    <button data-sub="cmp-three" class="subtab">3-way 비교·병합</button>
+  </div>
+
+  <div id="cmp-folder" class="subpane active">
+    <div class="row wrap">
+      <label class="grow">왼쪽 폴더 <span class="pathRow"><input id="cmpLeft" type="text" placeholder="/home/..."><button id="pickCmpLeft">찾기</button></span></label>
+      <button id="swapFolders" title="좌우 바꾸기">⇄</button>
+      <label class="grow">오른쪽 폴더 <span class="pathRow"><input id="cmpRight" type="text" placeholder="/home/..."><button id="pickCmpRight">찾기</button></span></label>
+    </div>
+    <div class="row wrap">
+      <label>기준
+        <select id="cmpCriterion">
+          <option value="size_date">크기+날짜</option>
+          <option value="size">크기만</option>
+          <option value="hash">내용 해시 (BLAKE3)</option>
+        </select>
+      </label>
+      <label class="grow">제외 패턴 (쉼표 구분) <input id="cmpExcludes" type="text" value="node_modules, target, .git"></label>
+      <button id="compareBtn" class="primary">비교</button>
+      <button id="compareCancel">취소</button>
+    </div>
+    <div class="row wrap filters">
+      <label><input type="checkbox" id="fSame" checked> 같음</label>
+      <label><input type="checkbox" id="fDiff" checked> 다름</label>
+      <label><input type="checkbox" id="fLeft" checked> 왼쪽만</label>
+      <label><input type="checkbox" id="fRight" checked> 오른쪽만</label>
+      <label><input type="checkbox" id="fRenamed" checked> 이름변경·대소문자</label>
+      <span id="cmpSummary" class="summary"></span>
+    </div>
+    <div class="row wrap">
+      <label><input type="checkbox" id="syncSelectedOnly"> 선택한 항목만 동기화</label>
+      <label><input type="checkbox" id="syncMirror"> 미러링 (목적지 전용 파일은 휴지통으로)</label>
+      <button id="syncLR">왼쪽 → 오른쪽 복사</button>
+      <button id="syncRL">오른쪽 → 왼쪽 복사</button>
+      <label>보고서
+        <select id="cmpReportFmt"><option value="csv">CSV</option><option value="json">JSON</option><option value="html">HTML</option></select>
+      </label>
+      <button id="cmpReportBtn">보고서 저장</button>
+    </div>
+    <div id="cmpResult" class="listBox"></div>
+  </div>
+
+  <div id="cmp-text" class="subpane">
+    <div class="row wrap">
+      <label class="grow">왼쪽 파일 <span class="pathRow"><input id="diffLeft" type="text"><button id="pickDiffLeft">찾기</button></span></label>
+      <label class="grow">오른쪽 파일 <span class="pathRow"><input id="diffRight" type="text"><button id="pickDiffRight">찾기</button></span></label>
+    </div>
+    <div class="row wrap">
+      <label><input type="checkbox" id="diffIgnoreWs"> 공백 무시</label>
+      <button id="diffBtn" class="primary">텍스트 비교</button>
+      <button id="hexBtn">바이너리(hex) 비교</button>
+      <button id="imageBtn">이미지 비교</button>
+      <button id="archiveBtn">압축 내부 비교 (zip/tar)</button>
+      <span id="diffSummary" class="summary"></span>
+    </div>
+    <div id="diffResult" class="listBox"></div>
+  </div>
+
+  <div id="cmp-three" class="subpane">
+    <div class="row wrap">
+      <label class="grow">기준(base) 폴더 <span class="pathRow"><input id="threeBase" type="text"><button data-pick="threeBase">찾기</button></span></label>
+      <label class="grow">왼쪽 폴더 <span class="pathRow"><input id="threeLeft" type="text"><button data-pick="threeLeft">찾기</button></span></label>
+      <label class="grow">오른쪽 폴더 <span class="pathRow"><input id="threeRight" type="text"><button data-pick="threeRight">찾기</button></span></label>
+      <button id="threeBtn" class="primary">3-way 비교</button>
+    </div>
+    <div id="threeSummary" class="summary"></div>
+    <div id="threeResult" class="listBox"></div>
+    <h3>텍스트 3-way 병합</h3>
+    <div class="row wrap">
+      <label class="grow">기준 파일 <input id="mergeBase" type="text"></label>
+      <label class="grow">왼쪽 파일 <input id="mergeLeft" type="text"></label>
+      <label class="grow">오른쪽 파일 <input id="mergeRight" type="text"></label>
+      <button id="mergeBtn">병합 미리보기</button>
+      <button id="mergeSaveBtn">병합 결과를 왼쪽 파일에 저장</button>
+    </div>
+    <div id="mergeSummary" class="summary"></div>
+    <textarea id="mergeResult" class="mergeBox" spellcheck="false"></textarea>
+  </div>
+</section>
+
+<!-- ================= 중복 ================= -->
+<section id="pane-dupe" class="pane">
+  <div class="split">
+    <div class="sideCol">
+      <h3>검사 폴더</h3>
+      <div class="row">
+        <input id="dupeFolderInput" type="text" class="grow" placeholder="폴더 경로 (드래그&드롭 가능)">
+        <button id="dupeAddFolder">추가</button>
+        <button id="dupePickFolder">찾기</button>
+      </div>
+      <ul id="dupeFolderList" class="folderList"></ul>
+      <label><input type="checkbox" id="dupeIncludeSub" checked> 하위 폴더 포함</label>
+      <h3>방식</h3>
+      <label>찾기 방식
+        <select id="dupeMode">
+          <option value="hash">같은 내용 (BLAKE3)</option>
+          <option value="name">같은 파일 이름</option>
+          <option value="similar_photo">비슷한 사진</option>
+        </select>
+      </label>
+      <label>사진 유사도 <span id="dupeSimVal">90</span>%
+        <input id="dupeSimilarity" type="range" min="50" max="100" value="90">
+      </label>
+      <h3>필터</h3>
+      <label>확장자 (쉼표, 비우면 전부) <input id="dupeExts" type="text" placeholder="jpg, png, mp3"></label>
+      <div class="row">
+        <label class="grow">최소 크기(KB) <input id="dupeMinKb" type="number" value="0" min="0"></label>
+        <label class="grow">최대 크기(KB, 0=무제한) <input id="dupeMaxKb" type="number" value="0" min="0"></label>
+      </div>
+      <div class="row">
+        <label class="grow">수정일 이후 <input id="dupeAfter" type="date"></label>
+        <label class="grow">수정일 이전 <input id="dupeBefore" type="date"></label>
+      </div>
+      <label>제외 패턴 (쉼표) <input id="dupeExcludes" type="text" placeholder="*.tmp, cache"></label>
+      <label>보호 폴더 (쉼표, 절대 지우지 않음) <input id="dupeProtected" type="text" placeholder="/home/.../원본 (절대 경로 권장)"></label>
+      <label><input type="checkbox" id="dupeHidden"> 숨김 파일 포함</label>
+      <label><input type="checkbox" id="dupeEmpty"> 빈 파일도 중복으로 표시</label>
+      <h3>남길 규칙</h3>
+      <label>자동 선택
+        <select id="dupeKeepRule">
+          <option value="oldest">오래된 것 남기기</option>
+          <option value="newest">새 것 남기기</option>
+          <option value="shortest_path">짧은 경로 남기기</option>
+          <option value="folder_priority">특정 폴더 우선</option>
+          <option value="regex_match">정규식 매칭 우선</option>
+          <option value="highest_resolution">높은 해상도 우선</option>
+          <option value="original_name">원본 파일명 우선</option>
+        </select>
+      </label>
+      <label>우선 폴더 (쉼표, 순서대로) <input id="dupeKeepFolders" type="text"></label>
+      <label>우선 정규식 <input id="dupeKeepRegex" type="text" placeholder="원본|original"></label>
+      <div class="row wrap">
+        <button id="dupeScanBtn" class="primary">중복 찾기</button>
+        <button id="dupeCancelBtn">취소</button>
+        <button id="dupeAutoBtn">자동 선택</button>
+        <button id="dupeClearSelBtn">선택 해제</button>
+      </div>
+      <h3>선택 파일 처리</h3>
+      <div id="dupeSelInfo" class="summary">선택 0개</div>
+      <div class="row wrap">
+        <button id="dupeTrashBtn" class="danger">휴지통으로</button>
+        <button id="dupeHardlinkBtn">하드링크로 교체</button>
+      </div>
+      <div class="row">
+        <input id="dupeMoveDest" type="text" class="grow" placeholder="이동할 폴더">
+        <button id="dupeMoveBtn">폴더로 이동</button>
+      </div>
+      <div class="row">
+        <label>보고서
+          <select id="dupeReportFmt"><option value="csv">CSV</option><option value="json">JSON</option><option value="html">HTML</option></select>
+        </label>
+        <button id="dupeReportBtn">보고서 저장</button>
+      </div>
+    </div>
+    <div class="mainCol">
+      <div id="dupeSummary" class="summary"></div>
+      <div id="dupeEmptyList"></div>
+      <div id="dupeGroupList" class="listBox tall"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 이름변경 ================= -->
+<section id="pane-renamer" class="pane">
+  <div class="row wrap">
+    <input id="rnPathInput" type="text" class="grow" placeholder="파일/폴더 경로 (드래그&드롭 가능)">
+    <button id="rnAddBtn">추가</button>
+    <button id="rnPickBtn">찾기</button>
+    <label><input type="checkbox" id="rnSubfolders"> 하위 폴더 포함</label>
+    <button id="rnRemoveBtn">선택 제거</button>
+    <button id="rnClearBtn">전부 비우기</button>
+  </div>
+  <div class="split">
+    <div class="sideCol wide">
+      <h3>규칙</h3>
+      <div class="grid2">
+        <label>앞에 붙이기 <input id="rPrefix" type="text"></label>
+        <label>뒤에 붙이기 <input id="rSuffix" type="text"></label>
+        <label>찾기 <input id="rFind" type="text"></label>
+        <label>바꾸기 ($1 캡처 가능) <input id="rReplace" type="text"></label>
+      </div>
+      <label><input type="checkbox" id="rRegex"> 찾기를 정규식으로</label>
+      <label>템플릿 (비우면 위 규칙) <input id="rTemplate" type="text" placeholder="{date}_{name}_{counter}.{ext}"></label>
+      <div class="hint">변수: {name} {ext} {date} {size} {width} {height} {camera} {title} {artist} {album} {track} {counter}</div>
+      <div class="grid2">
+        <label><input type="checkbox" id="rNumbering"> 번호 붙이기</label>
+        <label>번호 방식
+          <select id="rNumberStyle"><option value="decimal">숫자</option><option value="roman">로마 숫자</option><option value="alpha">알파벳</option></select>
+        </label>
+        <label>자리수 <input id="rDigits" type="number" value="3" min="1" max="10"></label>
+        <label>시작 <input id="rStart" type="number" value="1"></label>
+        <label>증가 <input id="rStep" type="number" value="1"></label>
+        <label>위치
+          <select id="rNumberPos"><option value="suffix">이름 뒤</option><option value="prefix">이름 앞</option></select>
+        </label>
+        <label>구분자 <input id="rNumberSep" type="text" value="_"></label>
+        <label><input type="checkbox" id="rNumberPerFolder"> 폴더별 번호 다시 시작</label>
+        <label><input type="checkbox" id="rNumberPerExt"> 확장자별 번호 다시 시작</label>
+      </div>
+      <div class="grid2">
+        <label><input type="checkbox" id="rDate"> 날짜 붙이기 (수정일)</label>
+        <label>날짜 형식 <input id="rDateFormat" type="text" value="%Y-%m-%d"></label>
+        <label>날짜 위치
+          <select id="rDatePos"><option value="prefix">이름 앞</option><option value="suffix">이름 뒤</option></select>
+        </label>
+        <label>날짜 구분자 <input id="rDateSep" type="text" value="_"></label>
+        <label>대소문자
+          <select id="rCase"><option value="none">그대로</option><option value="lower">소문자</option><option value="upper">대문자</option><option value="title">첫 글자만 대문자</option></select>
+        </label>
+        <label>확장자 변경 <input id="rExtension" type="text" placeholder="jpg"></label>
+      </div>
+      <h3>이름 정리</h3>
+      <label><input type="checkbox" id="rCleanupSpaces"> 연속 공백 축소</label>
+      <label><input type="checkbox" id="rCleanupSpecial"> 특수문자 제거</label>
+      <label><input type="checkbox" id="rTrim"> 앞뒤 공백·점 제거</label>
+      <label><input type="checkbox" id="rNfc"> 유니코드 정규화(NFC)</label>
+      <h3>규칙 목록 (순서대로 적용)</h3>
+      <div id="rnSteps"></div>
+      <button id="rnAddStep">규칙 단계 추가</button>
+      <h3>프리셋</h3>
+      <div class="row">
+        <select id="rnPresetSel" class="grow"></select>
+        <button id="rnPresetLoad">불러오기</button>
+        <button id="rnPresetDelete">삭제</button>
+      </div>
+      <div class="row">
+        <input id="rnPresetName" type="text" class="grow" placeholder="프리셋 이름">
+        <button id="rnPresetSave">현재 규칙 저장</button>
+      </div>
+      <div class="row wrap">
+        <button id="rnApplyBtn" class="primary">이름변경 실행</button>
+        <button id="rnUndoBtn">마지막 작업 되돌리기</button>
+      </div>
+      <div id="rnJournal" class="summary"></div>
+    </div>
+    <div class="mainCol">
+      <div class="row">
+        <label><input type="checkbox" id="rnCheckAll"> 전체 선택</label>
+        <span id="rnSummary" class="summary"></span>
+      </div>
+      <div id="rnRows" class="listBox tall virtual"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 작업 이력 ================= -->
+<section id="pane-history" class="pane">
+  <div class="row wrap">
+    <button id="histRefresh" class="primary">새로고침</button>
+    <label>도구
+      <select id="histFilter">
+        <option value="">전부</option><option value="compare">비교</option>
+        <option value="dupe">중복</option><option value="renamer">이름변경</option>
+        <option value="system">시스템</option>
+      </select>
+    </label>
+    <span class="hint">되돌리기 버튼은 이름변경·이동 기록에서만 동작합니다. 휴지통으로 보낸 파일은 데스크톱 휴지통에서 복원하세요.</span>
+  </div>
+  <div id="histList" class="listBox tall"></div>
+</section>
+
+<!-- ================= 설정 ================= -->
+<section id="pane-settings" class="pane">
+  <h3>자동 업데이트 확인</h3>
+  <label>업데이트 정보 주소 (JSON: {"version":"0.4.0","url":"..."})
+    <input id="setUpdateUrl" type="text" placeholder="https://.../omafiletools-latest.json">
+  </label>
+  <div class="row wrap">
+    <button id="updateCheckBtn" class="primary">지금 업데이트 확인</button>
+    <span id="updateResult" class="summary"></span>
+  </div>
+  <h3>설정 백업 / 복원</h3>
+  <div class="row wrap">
+    <button id="settingsBackupBtn">설정 백업 파일로 저장</button>
+    <button id="settingsRestoreBtn">백업 파일에서 복원</button>
+  </div>
+  <h3>오류 로그</h3>
+  <div class="row wrap">
+    <button id="errorLogBtn">오류 로그 내보내기</button>
+  </div>
+  <h3>패키지</h3>
+  <p class="hint">deb / rpm / AppImage는 <code>./build-packages.sh</code>, Flatpak은 <code>flatpak/</code> 매니페스트로 빌드합니다. 자세한 내용은 README를 보세요.</p>
+  <h3>정보</h3>
+  <p class="hint">OMA-FileTools v4 · 0.4.0 — OMA-Compare, OMA-Dupe, OMA-Renamer 통합. 삭제는 항상 휴지통으로만 보냅니다.</p>
+</section>
+
+<footer id="statusbar"><span id="status">준비됨</span></footer>
+
+<div id="modalBack" class="hidden">
+  <div id="modal">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div id="modalProgress" class="hidden">
+      <div class="barOuter"><div id="barFill"></div></div>
+      <div id="progressText"></div>
+    </div>
+    <div class="row end">
+      <button id="modalCancel" class="hidden">취소</button>
+      <button id="modalOk" class="primary">확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

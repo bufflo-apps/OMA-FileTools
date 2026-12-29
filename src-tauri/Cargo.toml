@@ -1,0 +1,20 @@
+[package]
+name = "omafiletools"
+version = "0.4.0"
+description = "OMA-FileTools - compare + duplicate finder + batch renamer (OneMoreApp)"
+authors = ["Bufflo"]
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "omafiletools_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+filetools-core = { path = "../crates/filetools-core" }

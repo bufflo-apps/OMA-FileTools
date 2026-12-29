@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OMA-FileTools
+Comment=Compare, duplicate finder and batch renamer
+Exec=omafiletools
+Icon=com.onemoreapp.omafiletools
+Categories=Utility;FileManager;
+Keywords=compare;duplicate;rename;sync;diff;
+StartupWMClass=com.onemoreapp.omafiletools
+Terminal=false

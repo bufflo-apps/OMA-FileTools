@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.onemoreapp.omafiletools</id>
+  <name>OMA-FileTools</name>
+  <summary>Compare, duplicate finder and batch renamer</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>OMA-Compare, OMA-Dupe and OMA-Renamer in one app: folder compare
+    with preview-bound sync and overwrite backups, duplicate finder with
+    protected folders, and batch renaming with undo. Deletions always go
+    to the trash.</p>
+  </description>
+  <launchable type="desktop-id">com.onemoreapp.omafiletools.desktop</launchable>
+  <categories>
+    <category>Utility</category>
+    <category>FileManager</category>
+  </categories>
+  <releases>
+    <release version="0.4.0" date="2026-12-28">
+      <description>
+        <p>Sync executes the approved preview only and stops on change;
+        overwritten versions go to the trash; duplicate deletion keeps at
+        least one file and never touches protected folders; FIFO and
+        other special files are skipped; date filter and empty
+        file/folder lists added.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

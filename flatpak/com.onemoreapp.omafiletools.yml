@@ -1,0 +1,51 @@
+# OMA-FileTools Flatpak manifest.
+# Build (from the project root, after building the release binary):
+#   cargo build --release --manifest-path src-tauri/Cargo.toml
+#   flatpak-builder --user --install --force-clean build-dir flatpak/com.onemoreapp.omafiletools.yml
+# 주의: 호스트에서 빌드한 바이너리를 그대로 넣으므로, 런타임과 호스트의
+# glibc/WebKitGTK 버전이 크게 다르면 실행이 안 될 수 있다. 그 경우
+# org.freedesktop.Sdk.Extension.rust-stable 로 샌드박스 안에서 빌드해야 한다.
+# 파일 선택 창(zenity/kdialog)은 런타임에 없어 경로를 직접 입력해야 한다.
+app-id: com.onemoreapp.omafiletools
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: omafiletools
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  # 업데이트 확인(curl)에 필요
+  - --share=network
+  # File tools need to see the user's files; home access is the point.
+  # 휴지통(gio trash)도 홈 아래 Trash를 쓴다.
+  - --filesystem=home
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.FileManager1
+modules:
+  - name: omafiletools
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 omafiletools /app/bin/omafiletools
+      - install -Dm644 com.onemoreapp.omafiletools.desktop /app/share/applications/com.onemoreapp.omafiletools.desktop
+      - install -Dm644 com.onemoreapp.omafiletools.metainfo.xml /app/share/metainfo/com.onemoreapp.omafiletools.metainfo.xml
+      - install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/com.onemoreapp.omafiletools.png
+      - install -Dm644 icon-256.png /app/share/icons/hicolor/256x256/apps/com.onemoreapp.omafiletools.png
+      - install -Dm644 icon-128.png /app/share/icons/hicolor/128x128/apps/com.onemoreapp.omafiletools.png
+    sources:
+      - type: file
+        path: ../src-tauri/target/release/omafiletools
+      - type: file
+        path: com.onemoreapp.omafiletools.desktop
+      - type: file
+        path: com.onemoreapp.omafiletools.metainfo.xml
+      - type: file
+        path: ../src-tauri/icons/512x512.png
+        dest-filename: icon-512.png
+      - type: file
+        path: ../src-tauri/icons/256x256.png
+        dest-filename: icon-256.png
+      - type: file
+        path: ../src-tauri/icons/128x128.png
+        dest-filename: icon-128.png
